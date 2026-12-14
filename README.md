@@ -6,9 +6,13 @@ Year → Brand → Model → Variant choices, a validator, and a read-only KV re
 | Consumer | Role |
 |---|---|
 | `luxoticars-dash` | Writes the catalog (admin forms) and reads it for the listing form |
-| `luxoticars-vi`, `luxoticars-srp` | Read-only |
+| `luxoticars-vi`, `luxoticars-srp` | Use the versioned package for shared car types; neither has a runtime KV binding |
 
-The data lives in one Cloudflare KV namespace; this package is the contract for what is in it.
+Live catalog records are stored in Dash’s `CAR_CATALOG` Cloudflare KV namespace. This
+package defines the record format and provides a reader for Workers with a binding.
+Defer adding a binding to VI or SRP until a feature needs live records. SRP’s listing
+inventory comes from the VI search feed, not from this namespace. See the
+[Arch catalog system card](https://github.com/luxoticars/arch/blob/6f991687155e90cb9a3551b69429db4965c3292c/docs/systems/catalog.md).
 
 ## KV layout
 
@@ -23,6 +27,8 @@ single `get`. Makes and models that differ only by case or punctuation (`HONDA`/
 are one option; the first spelling seen is displayed.
 
 ## Use
+
+For a Worker that already has a `CAR_CATALOG` binding:
 
 ```ts
 import { createCatalogReader } from "@luxoticars/catalog";
